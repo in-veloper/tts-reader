@@ -12,12 +12,14 @@ import {
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { NavigationBar } from 'expo-navigation-bar';
+import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { useAudioPlayerStatus } from 'expo-audio';
 
 import CreateScreen from './src/CreateScreen';
 import LibraryScreen from './src/LibraryScreen';
 import { MiniPlayer, PlayerSheet } from './src/Player';
+import { SoundMark } from './src/Road';
 import {
   bumpPlayCount,
   ensureAudioPermission,
@@ -180,6 +182,7 @@ function Main() {
 
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'bottom', 'left', 'right']}>
+      <LinearGradient colors={[colors.skyTop, colors.bg, '#FFFFFF']} locations={[0, 0.45, 1]} style={StyleSheet.absoluteFill} />
       <StatusBar style="dark" />
       <NavigationBar style="dark" />
       <KeyboardAvoidingView
@@ -197,7 +200,8 @@ function Main() {
             accessible={false}
           />
           <View style={styles.header}>
-            <Text style={styles.brand}>STEPBY</Text>
+            <SoundMark size={30} />
+            <Text style={styles.brand}>Stepby</Text>
           </View>
 
           <View style={styles.content}>
@@ -266,11 +270,11 @@ function Main() {
 
 function Tab({ icon, activeIcon, text, active, onPress }) {
   return (
-    <Pressable onPress={onPress} style={styles.tab}>
+    <Pressable onPress={onPress} style={[styles.tab, active && styles.tabActive]}>
       <Ionicons
         name={active ? activeIcon : icon}
-        size={21}
-        color={active ? colors.accentSoft : colors.textFaint}
+        size={19}
+        color={active ? '#FFFFFF' : colors.textDim}
       />
       <Text style={[styles.tabText, active && styles.tabTextActive]}>{text}</Text>
     </Pressable>
@@ -285,9 +289,8 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   screen: { flex: 1, paddingHorizontal: 20, paddingTop: 12, paddingBottom: 10, gap: 12 },
 
-  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  // READTRACK·CREDO 처럼 영문 대문자 + 넓은 자간 워드마크
-  brand: { color: colors.text, fontFamily: 'Pretendard-Bold', fontSize: 20, letterSpacing: 5 },
+  header: { flexDirection: 'row', alignItems: 'center', gap: 7 },
+  brand: { color: colors.text, fontFamily: 'Pretendard-Bold', fontSize: 27, letterSpacing: -0.8 },
 
   content: { flex: 1 },
   hidden: { display: 'none' },
@@ -295,19 +298,20 @@ const styles = StyleSheet.create({
   tabBar: {
     flexDirection: 'row',
     backgroundColor: colors.surface,
-    borderRadius: radius.lg,
-    borderWidth: 1,
-    borderColor: colors.border,
-    padding: 6,
+    borderRadius: radius.pill,
+    padding: 5,
     gap: 6,
   },
   tab: {
     flex: 1,
+    flexDirection: 'row',
     alignItems: 'center',
-    gap: 3,
-    paddingVertical: 9,
-    borderRadius: radius.md,
+    justifyContent: 'center',
+    gap: 7,
+    height: 46,
+    borderRadius: radius.pill,
   },
-  tabText: { color: colors.textFaint, fontSize: 11, fontWeight: '700' },
-  tabTextActive: { color: colors.accentSoft },
+  tabActive: { backgroundColor: colors.accent },
+  tabText: { color: colors.textDim, fontSize: 14, fontWeight: '700' },
+  tabTextActive: { color: '#FFFFFF' },
 });

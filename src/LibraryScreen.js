@@ -21,6 +21,7 @@ import {
   removeFolder,
 } from './library';
 import { colors, radius } from './theme';
+import { ROAD_W, ROW_H, RoadPiece, stopX } from './Road';
 import { Chip, Label, Sheet } from './ui';
 
 export default function LibraryScreen({
@@ -136,7 +137,6 @@ export default function LibraryScreen({
             colors={[colors.accent]}
           />
         }
-        ItemSeparatorComponent={() => <View style={styles.separator} />}
         ListEmptyComponent={
           loading ? null : (
             <View style={styles.empty}>
@@ -151,6 +151,8 @@ export default function LibraryScreen({
         renderItem={({ item, index }) => (
           <Row
             item={item}
+            index={index}
+            last={index === visible.length - 1}
             active={activeId === item.id}
             onPress={() => onPlay(visible, index, folder)}
             onMenu={() => {
@@ -261,26 +263,29 @@ export default function LibraryScreen({
   );
 }
 
-function Row({ item, active, onPress, onMenu }) {
+function Row({ item, index, last, active, onPress, onMenu }) {
   return (
     <Pressable
       onPress={onPress}
       style={({ pressed }) => [
         styles.row,
-        active && styles.rowActive,
         pressed && { opacity: 0.85 },
       ]}
     >
-      <View style={[styles.rowIcon, active && styles.rowIconActive]}>
-        <Ionicons
-          name={active ? 'volume-high' : 'musical-note'}
-          size={17}
-          color={active ? colors.bg : colors.accentSoft}
-        />
+      <View style={styles.road}>
+        <RoadPiece index={index} last={last} />
+        <View style={[styles.stop, { left: stopX(index) - STOP / 2 }, active && styles.stopActive]}>
+          <Ionicons
+            name={active ? 'headset' : 'play'}
+            size={active ? 24 : 19}
+            color={active ? '#FFFFFF' : colors.accent}
+            style={!active && { marginLeft: 2 }}
+          />
+        </View>
       </View>
 
       <View style={styles.rowBody}>
-        <Text style={styles.rowTitle} numberOfLines={2}>
+        <Text style={[styles.rowTitle, active && { color: colors.accentSoft }]} numberOfLines={2} maxFontSizeMultiplier={1.15}>
           {displayName(item.name)}
         </Text>
         <View style={styles.rowMeta}>
@@ -326,6 +331,8 @@ function MenuRow({ icon, text, onPress, danger }) {
     </Pressable>
   );
 }
+
+const STOP = 50;
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
@@ -375,34 +382,30 @@ const styles = StyleSheet.create({
   },
 
   list: { paddingBottom: 8 },
-  separator: { height: 8 },
-
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    padding: 12,
-    borderRadius: radius.md,
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  rowActive: { borderColor: colors.accent },
-  rowIcon: {
-    width: 38,
-    height: 38,
-    borderRadius: radius.pill,
+  // 길 위의 정거장 하나
+  row: { flexDirection: 'row', alignItems: 'center', height: ROW_H },
+  road: { width: ROAD_W, height: ROW_H, marginLeft: -8, marginRight: 8 },
+  stop: {
+    position: 'absolute',
+    top: (ROW_H - STOP) / 2,
+    width: STOP,
+    height: STOP,
+    borderRadius: STOP / 2,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: colors.surfaceHigh,
+    backgroundColor: '#FFFFFF',
+    borderWidth: 3,
+    borderColor: '#FFFFFF',
+    elevation: 3,
+    shadowColor: '#1B4A6B',
   },
-  rowIconActive: { backgroundColor: colors.accentSoft },
-  rowBody: { flex: 1, gap: 4 },
-  rowTitle: { color: colors.text, fontSize: 14, fontWeight: '600', lineHeight: 19 },
+  stopActive: { backgroundColor: colors.accent },
+  rowBody: { flex: 1, gap: 5 },
+  rowTitle: { color: colors.text, fontSize: 16, fontWeight: '700', lineHeight: 21 },
   rowMeta: { flexDirection: 'row', alignItems: 'center', gap: 5, flexWrap: 'wrap' },
-  metaText: { color: colors.textFaint, fontSize: 11 },
+  metaText: { color: colors.textDim, fontSize: 12 },
   metaDot: { color: colors.textFaint, fontSize: 11 },
-  resumeText: { color: colors.accentSoft, fontSize: 11, fontWeight: '600' },
+  resumeText: { color: colors.ok, fontSize: 12, fontWeight: '600' },
 
   rowRight: { alignItems: 'center', gap: 6 },
   playCount: {

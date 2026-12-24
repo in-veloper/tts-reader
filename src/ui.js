@@ -479,7 +479,7 @@ const styles = StyleSheet.create({
   fill: { height: 4, borderRadius: radius.pill },
 
   sheetRoot: { flex: 1, justifyContent: 'flex-end' },
-  backdrop: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(2,6,23,0.7)' },
+  backdrop: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(2,6,23,0.7)' },
   sheet: {
     maxHeight: '82%',
     backgroundColor: colors.surface,
@@ -535,18 +535,13 @@ const styles = StyleSheet.create({
 
   chip: {
     paddingHorizontal: 14,
-    paddingVertical: 8,
+    paddingVertical: 9,
     borderRadius: radius.pill,
-    backgroundColor: colors.surfaceHigh,
-    borderWidth: 1,
-    borderColor: 'transparent',
+    backgroundColor: 'rgba(255,255,255,0.75)',
   },
-  chipActive: {
-    borderColor: colors.accent,
-    backgroundColor: 'rgba(139,92,246,0.14)',
-  },
+  chipActive: { backgroundColor: colors.text },
   chipText: { color: colors.textDim, fontSize: 13, fontWeight: '600' },
-  chipTextActive: { color: colors.accentSoft },
+  chipTextActive: { color: '#FFFFFF' },
 
   // Modal 안에서는 absoluteFill 이 화면을 채우지 못한다. flex 로 채워야 가운데에 온다.
   overlay: {

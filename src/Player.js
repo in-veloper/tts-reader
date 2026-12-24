@@ -1,4 +1,7 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { useRef } from 'react';
+import { Modal, PanResponder, Pressable, StyleSheet, Text, View } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import Slider from '@react-native-community/slider';
 import { useAudioPlayerStatus } from 'expo-audio';
@@ -17,9 +20,9 @@ import {
   togglePlay,
   usePlayback,
 } from './playback';
-import { colors, radius } from './theme';
+import { colors, gradient, radius } from './theme';
 import { displayName } from './library';
-import { Sheet } from './ui';
+import { Journey } from './Road';
 
 const SLEEP_OPTIONS = [0, 10, 20, 30, 60];
 
@@ -78,14 +81,42 @@ export function PlayerSheet({
   const { track, repeatIndex, rate } = usePlayback();
   const status = useAudioPlayerStatus(player);
 
+  const insets = useSafeAreaInsets();
+  const closeRef = useRef(onClose);
+  closeRef.current = onClose;
+  // 위쪽 머리 부분을 아래로 쓸면 닫힌다.
+  const drag = useRef(
+    PanResponder.create({
+      onMoveShouldSetPanResponder: (_, g) => g.dy > 8 && g.dy > Math.abs(g.dx),
+      onPanResponderRelease: (_, g) => {
+        if (g.dy > 60) closeRef.current?.();
+      },
+    })
+  ).current;
+
   const repeat = REPEAT_MODES[repeatIndex];
+  const ratio = status.duration > 0 ? status.currentTime / status.duration : 0;
 
   return (
-    <Sheet visible={visible} title="재생 중" onClose={onClose}>
-      <Text style={styles.title} numberOfLines={3}>
-        {track ? displayName(track.name) : '재생 중인 파일이 없습니다'}
-      </Text>
-      {track?.folder ? <Text style={styles.folder}>{track.folder}</Text> : null}
+    <Modal visible={visible} animationType="slide" onRequestClose={onClose} statusBarTranslucent navigationBarTranslucent>
+      <LinearGradient
+        colors={[colors.skyTop, colors.bg, '#FFFFFF']}
+        locations={[0, 0.5, 1]}
+        style={[styles.full, { paddingTop: insets.top + 8, paddingBottom: insets.bottom + 18 }]}
+      >
+      <View {...drag.panHandlers}>
+        <Pressable onPress={onClose} hitSlop={12} accessibilityLabel="닫기" style={styles.close}>
+          <Ionicons name="chevron-down" size={28} color={colors.text} />
+        </Pressable>
+        {track?.folder ? <Text style={styles.folder}>{track.folder}</Text> : null}
+        <Text style={styles.title} numberOfLines={3}>
+          {track ? displayName(track.name) : '재생 중인 파일이 없습니다'}
+        </Text>
+      </View>
+
+      <View style={styles.journey}>
+        <Journey ratio={ratio} />
+      </View>
 
       <Slider
         style={styles.seek}
@@ -107,12 +138,10 @@ export function PlayerSheet({
       <View style={styles.controls}>
         <Control icon="play-skip-back" onPress={previous} />
         <Control icon="play-back" label="15" onPress={() => seekBy(-15)} />
-        <Pressable onPress={togglePlay} style={styles.bigButton}>
-          <Ionicons
-            name={status.playing ? 'pause' : 'play'}
-            size={30}
-            color={colors.bg}
-          />
+        <Pressable onPress={togglePlay} style={({ pressed }) => pressed && { transform: [{ scale: 0.96 }] }}>
+          <LinearGradient colors={gradient} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.bigButton}>
+            <Ionicons name={status.playing ? 'pause' : 'play'} size={34} color="#FFFFFF" style={!status.playing && { marginLeft: 4 }} />
+          </LinearGradient>
         </Pressable>
         <Control icon="play-forward" label="15" onPress={() => seekBy(15)} />
         <Control icon="play-skip-forward" onPress={next} />
@@ -158,7 +187,8 @@ export function PlayerSheet({
       {sleepRemaining ? (
         <Text style={styles.sleepNote}>{sleepRemaining} 뒤에 재생이 멈춥니다</Text>
       ) : null}
-    </Sheet>
+      </LinearGradient>
+    </Modal>
   );
 }
 
@@ -192,26 +222,25 @@ function Option({ icon, text, active, onPress }) {
 const styles = StyleSheet.create({
   mini: {
     backgroundColor: colors.surface,
-    borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: colors.border,
+    borderRadius: 24,
     overflow: 'hidden',
   },
   miniProgress: {
-    height: 3,
-    marginHorizontal: 12,
-    marginBottom: 10,
+    height: 4,
+    marginHorizontal: 18,
+    marginBottom: 12,
     borderRadius: radius.pill,
     backgroundColor: colors.surfaceHigh,
     overflow: 'hidden',
   },
-  miniProgressFill: { height: 3, borderRadius: radius.pill, backgroundColor: colors.accent },
+  miniProgressFill: { height: 4, borderRadius: radius.pill, backgroundColor: colors.road },
   miniBody: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    paddingHorizontal: 12,
-    paddingTop: 10,
+    paddingLeft: 18,
+    paddingRight: 12,
+    paddingTop: 12,
     paddingBottom: 8,
   },
   miniText: { flex: 1 },
@@ -227,25 +256,28 @@ const styles = StyleSheet.create({
   },
   miniGhost: { padding: 6 },
 
-  title: { color: colors.text, fontSize: 18, fontWeight: '700', lineHeight: 25 },
-  folder: { color: colors.accentSoft, fontSize: 13, marginTop: 6 },
+  full: { flex: 1, paddingHorizontal: 24 },
+  close: { alignSelf: 'flex-start', marginLeft: -4, marginBottom: 14 },
+  folder: { color: colors.accentSoft, fontSize: 15, fontWeight: '700', marginBottom: 6 },
+  title: { color: colors.text, fontFamily: 'Pretendard-Bold', fontSize: 25, lineHeight: 33, letterSpacing: -0.6 },
+  journey: { flex: 1, minHeight: 120, marginVertical: 14 },
 
-  seek: { marginTop: 18, marginHorizontal: -8 },
+  seek: { marginHorizontal: -8 },
   times: { flexDirection: 'row', justifyContent: 'space-between' },
-  timeText: { color: colors.textFaint, fontSize: 12 },
+  timeText: { color: colors.textDim, fontSize: 13, fontVariant: ['tabular-nums'] },
 
   controls: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginTop: 20,
-    paddingHorizontal: 6,
+    marginTop: 14,
+    paddingHorizontal: 2,
   },
   control: { alignItems: 'center', padding: 8 },
-  controlLabel: { color: colors.textFaint, fontSize: 9, marginTop: 1 },
+  controlLabel: { color: colors.textDim, fontSize: 11, marginTop: 1 },
   bigButton: {
-    width: 66,
-    height: 66,
+    width: 78,
+    height: 78,
     borderRadius: radius.pill,
     alignItems: 'center',
     justifyContent: 'center',

@@ -1,8 +1,9 @@
 // 앱 아이콘에서 가져온 색: 하늘빛 바탕, 헤드폰의 파랑에서 보라로 이어지는 포인트.
 export const colors = {
-  bg: '#F4F8FE',
+  bg: '#EDF6FF',
+  skyTop: '#C4E4FF',
   surface: '#FFFFFF',
-  surfaceHigh: '#E8EFFB',
+  surfaceHigh: '#E3EDFB',
   border: 'rgba(15, 23, 22, 0.09)',
   borderStrong: 'rgba(15, 23, 22, 0.18)',
 
@@ -13,6 +14,10 @@ export const colors = {
   accent: '#3565E8',
   accentEnd: '#6A55E0',
   accentSoft: '#2F4FC4',
+
+  // 아이콘의 굽은 길
+  road: '#3FB6B4',
+  roadEnd: '#86D88A',
 
   ok: '#0B7F6B',
   danger: '#DC2626',

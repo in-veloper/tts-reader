@@ -9,6 +9,7 @@ import {
   View,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { LinearGradient } from 'expo-linear-gradient';
 import Slider from '@react-native-community/slider';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Speech from 'expo-speech';
@@ -17,14 +18,12 @@ import TtsFile from '../modules/tts-file';
 import { segmentForSave, segmentText } from './chunk';
 import { UNSORTED, addFolder } from './library';
 import { player } from './playback';
-import { colors, radius } from './theme';
+import { colors, gradient, radius } from './theme';
+import { Hill } from './Road';
 import DotLoader from './DotLoader';
 import {
   Card,
-  CircleButton,
-  GhostButton,
   Label,
-  PrimaryButton,
   ProgressBar,
   Sheet,
 } from './ui';
@@ -433,18 +432,20 @@ export default function CreateScreen({ onToast, onBusy, folders, onSaved, keyboa
 
   return (
     <View style={styles.root}>
-      <View style={styles.toolbar}>
-        <Text style={styles.toolbarText} numberOfLines={1}>
-          {engineLabel} · {voiceName} · 속도 {rate.toFixed(2)}x
+      <Pressable
+        onPress={() => setSettingsOpen(true)}
+        style={({ pressed }) => [styles.voicePill, pressed && { opacity: 0.8 }]}
+      >
+        <Ionicons name="person-circle" size={22} color={colors.accent} />
+        <Text style={styles.voicePillText} numberOfLines={1}>
+          {voiceName}
         </Text>
-        <Pressable
-          onPress={() => setSettingsOpen(true)}
-          style={({ pressed }) => [styles.settingsButton, pressed && { opacity: 0.8 }]}
-        >
-          <Ionicons name="options-outline" size={16} color={colors.accentSoft} />
-          <Text style={styles.settingsText}>음성 설정</Text>
-        </Pressable>
-      </View>
+        <Text style={styles.voicePillSub} numberOfLines={1}>
+          {engineLabel}
+        </Text>
+        <Text style={styles.voicePillRate}>{rate.toFixed(2)}x</Text>
+        <Ionicons name="chevron-down" size={16} color={colors.textDim} />
+      </Pressable>
 
       <Card style={styles.editor}>
         <TextInput
@@ -485,24 +486,32 @@ export default function CreateScreen({ onToast, onBusy, folders, onSaved, keyboa
         </View>
       )}
 
-      <View style={[styles.controls, keyboardOpen && styles.hidden]}>
-        <PrimaryButton
-          icon={playing ? 'pause' : 'play'}
-          text={playing ? '일시정지' : status === 'paused' ? '이어읽기' : '읽기'}
-          onPress={handleTogglePlay}
-          disabled={!text.trim() || busy}
-        />
-        <CircleButton icon="stop" onPress={handleStop} disabled={status === 'idle'} />
-      </View>
-
       {!keyboardOpen && (
-        <GhostButton
-          icon="download-outline"
-          text="오디오 파일로 저장"
-          onPress={() => setFolderSheetOpen(true)}
-          disabled={!text.trim() || busy}
-          busy={busy}
-        />
+        <View style={styles.deck}>
+          <Hill />
+          <DeckButton icon="stop" text="정지" onPress={handleStop} disabled={status === 'idle'} />
+          <Pressable
+            onPress={handleTogglePlay}
+            disabled={!text.trim() || busy}
+            accessibilityLabel={playing ? '일시정지' : status === 'paused' ? '이어읽기' : '읽기'}
+            style={({ pressed }) => [styles.playWrap, pressed && { transform: [{ scale: 0.96 }] }]}
+          >
+            <LinearGradient colors={gradient} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.play}>
+              <Ionicons
+                name={playing ? 'pause' : 'play'}
+                size={36}
+                color={!text.trim() || busy ? 'rgba(255,255,255,0.55)' : '#FFFFFF'}
+                style={!playing && { marginLeft: 4 }}
+              />
+            </LinearGradient>
+          </Pressable>
+          <DeckButton
+            icon="download"
+            text={busy ? '저장 중' : '저장'}
+            onPress={() => setFolderSheetOpen(true)}
+            disabled={!text.trim() || busy}
+          />
+        </View>
       )}
 
       <Sheet
@@ -696,12 +705,23 @@ function makeFileName(text) {
   return head || '스텝바이';
 }
 
+function DeckButton({ icon, text, onPress, disabled }) {
+  return (
+    <Pressable onPress={onPress} disabled={disabled} style={({ pressed }) => [styles.deckButton, pressed && { opacity: 0.75 }]}>
+      <View style={styles.deckCircle}>
+        <Ionicons name={icon} size={22} color={disabled ? '#A3B1C6' : colors.accent} />
+      </View>
+      <Text style={styles.deckText}>{text}</Text>
+    </Pressable>
+  );
+}
+
 const styles = StyleSheet.create({
   root: { flex: 1, gap: 14 },
   grow: { flex: 1 },
 
-  editor: { flex: 1, paddingBottom: 12 },
-  input: { flex: 1, color: colors.text, fontSize: 16, lineHeight: 25, padding: 0 },
+  editor: { flex: 1, padding: 20, paddingBottom: 14, borderRadius: 28, borderWidth: 0 },
+  input: { flex: 1, color: colors.text, fontSize: 18, lineHeight: 29, padding: 0 },
   editorFoot: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -712,25 +732,27 @@ const styles = StyleSheet.create({
     borderTopColor: colors.border,
   },
   hidden: { display: 'none' },
-  toolbar: {
+  voicePill: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 12,
-  },
-  toolbarText: { flex: 1, color: colors.textFaint, fontSize: 12 },
-  settingsButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    paddingHorizontal: 13,
-    paddingVertical: 8,
+    gap: 7,
+    height: 44,
+    paddingLeft: 11,
+    paddingRight: 14,
     borderRadius: radius.pill,
-    backgroundColor: colors.surfaceHigh,
-    borderWidth: 1,
-    borderColor: colors.border,
+    backgroundColor: 'rgba(255,255,255,0.72)',
   },
-  settingsText: { color: colors.accentSoft, fontSize: 12, fontWeight: '700' },
+  voicePillText: { flexShrink: 1, color: colors.text, fontSize: 14, fontWeight: '700' },
+  voicePillSub: { flex: 1, color: colors.textDim, fontSize: 12 },
+  voicePillRate: { color: colors.accentSoft, fontSize: 13, fontWeight: '700' },
+
+  // 언덕 위에 놓인 재생 버튼
+  deck: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around', height: 100, marginTop: 6 },
+  playWrap: { borderRadius: 42, borderWidth: 5, borderColor: '#FFFFFF' },
+  play: { width: 74, height: 74, borderRadius: 37, alignItems: 'center', justifyContent: 'center' },
+  deckButton: { width: 76, alignItems: 'center', gap: 5 },
+  deckCircle: { width: 50, height: 50, borderRadius: 25, alignItems: 'center', justifyContent: 'center', backgroundColor: '#FFFFFF' },
+  deckText: { color: colors.text, fontSize: 13, fontWeight: '700' },
   meta: { color: colors.textFaint, fontSize: 12 },
   clear: { color: colors.textDim, fontSize: 12, fontWeight: '600' },
 
