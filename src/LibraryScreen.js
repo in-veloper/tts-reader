@@ -277,7 +277,7 @@ function Row({ item, index, last, active, onPress, onMenu }) {
         <View style={[styles.stop, { left: stopX(index) - STOP / 2 }, active && styles.stopActive]}>
           <Ionicons
             name={active ? 'headset' : 'play'}
-            size={active ? 24 : 19}
+            size={active ? 22 : 17}
             color={active ? '#FFFFFF' : colors.accent}
             style={!active && { marginLeft: 2 }}
           />
@@ -332,7 +332,7 @@ function MenuRow({ icon, text, onPress, danger }) {
   );
 }
 
-const STOP = 50;
+const STOP = 44;
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
@@ -384,7 +384,7 @@ const styles = StyleSheet.create({
   list: { paddingBottom: 8 },
   // 길 위의 정거장 하나
   row: { flexDirection: 'row', alignItems: 'center', height: ROW_H },
-  road: { width: ROAD_W, height: ROW_H, marginLeft: -8, marginRight: 8 },
+  road: { width: ROAD_W, height: ROW_H, marginLeft: -6, marginRight: 10 },
   stop: {
     position: 'absolute',
     top: (ROW_H - STOP) / 2,

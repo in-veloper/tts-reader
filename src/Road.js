@@ -5,13 +5,17 @@ import { colors } from './theme';
 
 // 앱 아이콘의 굽은 길. 서재에서는 오디오가 놓인 길, 재생 화면에서는 걸어온 만큼 칠해지는 길.
 
-export const ROW_H = 98;
-export const ROAD_W = 118;
+export const ROW_H = 88;
+export const ROAD_W = 104;
 const MID = ROAD_W / 2;
-const SWING = 25;
+const SWING = 24;
+const PERIOD = 6; // 여섯 줄에 한 번 굽이친다 — 줄마다 꺾이면 지그재그로 보인다
 const JOIN = 12; // 이음매가 비지 않게 위아래로 조금 겹쳐 그린다
 
-export const stopX = (index) => MID + (index % 2 ? SWING : -SWING);
+// row 는 소수도 된다. 0.5 가 첫 줄의 가운데.
+const roadX = (row) => MID - SWING * Math.cos(((row - 0.5) * 2 * Math.PI) / PERIOD);
+
+export const stopX = (index) => roadX(index + 0.5);
 
 function RoadColors({ id }) {
   return (
@@ -26,11 +30,14 @@ function RoadColors({ id }) {
 
 // 서재 한 줄만큼의 길. 줄 경계에서 기울기가 같아서 이어 붙이면 한 길로 보인다.
 export function RoadPiece({ index, last }) {
-  const d = stopX(index) - MID;
-  const x = MID + d;
   const h = ROW_H;
-  const top = `M ${MID - d * 0.3} ${-h * 0.1} L ${MID} 0 C ${MID + d * 0.6} ${h * 0.2} ${x} ${h * 0.3} ${x} ${h / 2}`;
-  const path = last ? top : `${top} C ${x} ${h * 0.7} ${MID + d * 0.6} ${h * 0.8} ${MID} ${h} L ${MID - d * 0.3} ${h * 1.1}`;
+  const from = -JOIN / h;
+  const to = last ? 0.5 : 1 + JOIN / h;
+  const line = (a, b) =>
+    Array.from({ length: 17 }, (_, i) => {
+      const t = a + ((b - a) * i) / 16;
+      return `${i ? 'L' : 'M'} ${roadX(index + t).toFixed(2)} ${(t * h).toFixed(2)}`;
+    }).join(' ');
   return (
     <Svg width={ROAD_W} height={h + JOIN * 2} viewBox={`0 ${-JOIN} ${ROAD_W} ${h + JOIN * 2}`} style={{ position: 'absolute', left: 0, top: -JOIN }}>
       <Defs>
@@ -39,8 +46,7 @@ export function RoadPiece({ index, last }) {
           <Stop offset="1" stopColor={colors.roadEnd} />
         </LinearGradient>
       </Defs>
-      <Path d={path} stroke="url(#piece)" strokeWidth={26} strokeLinecap="butt" fill="none" />
-      <Path d={path} stroke="#FFFFFF" strokeOpacity={0.75} strokeWidth={2} strokeDasharray="7 8" fill="none" />
+      <Path d={line(from, to)} stroke="url(#piece)" strokeWidth={20} strokeLinejoin="round" fill="none" />
     </Svg>
   );
 }
