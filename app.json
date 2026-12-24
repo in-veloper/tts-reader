@@ -2,7 +2,7 @@
   "expo": {
     "name": "스텝바이",
     "slug": "stepby",
-    "version": "1.9.4",
+    "version": "1.9.5",
     "scheme": "stepby",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -21,7 +21,7 @@
         "backgroundColor": "#D4EDFE"
       },
       "package": "com.stepby.app",
-      "versionCode": 54,
+      "versionCode": 55,
       "permissions": [
         "android.permission.READ_MEDIA_AUDIO",
         "android.permission.POST_NOTIFICATIONS"
@@ -46,6 +46,12 @@
           "fonts": [
             "./assets/fonts/Pretendard-Bold.ttf"
           ]
+        }
+      ],
+      [
+        "expo-navigation-bar",
+        {
+          "enforceContrast": false
         }
       ]
     ]

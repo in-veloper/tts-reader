@@ -1,11 +1,8 @@
-// 흰 배경에 옅은 민트(#1FA093/#3FBFA0)를 썼더니 포인트 색이 묻혀서 가시성이
-// 떨어졌다 — 훨씬 짙고 채도 높은 틸→시안 조합으로 바꿨다. 아이콘의 파랑 쪽
-// 그라데이션과도 더 잘 맞는다. 글자 톤도 슬레이트 계열로 바꿔서 흰 배경에서
-// 또렷하게 읽히게 했다.
+// 앱 아이콘에서 가져온 색: 하늘빛 바탕, 헤드폰의 파랑에서 보라로 이어지는 포인트.
 export const colors = {
-  bg: '#FFFFFF',
+  bg: '#F4F8FE',
   surface: '#FFFFFF',
-  surfaceHigh: '#F1F5F4',
+  surfaceHigh: '#E8EFFB',
   border: 'rgba(15, 23, 22, 0.09)',
   borderStrong: 'rgba(15, 23, 22, 0.18)',
 
@@ -13,11 +10,11 @@ export const colors = {
   textDim: '#475569',
   textFaint: '#64748B',
 
-  accent: '#0D9488',
-  accentEnd: '#0891B2',
-  accentSoft: '#0F766E',
+  accent: '#3565E8',
+  accentEnd: '#6A55E0',
+  accentSoft: '#2F4FC4',
 
-  ok: '#0D9488',
+  ok: '#0B7F6B',
   danger: '#DC2626',
 };
 
